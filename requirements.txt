@@ -1,4 +1,0 @@
-streamlit>=1.46.1
-pyTelegramBotAPI>=4.27.0
-pillow>=11.2.1
-qrcode>=8.2

@@ -14,16 +14,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
       - name: Set up python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Run installing ruff and check
-        uses: astral-sh/ruff-action@v3
-        with:
-          version-file: "./requirements-dev.txt"
-          args: "check --diff"
+      - name: Install dependencies
+        run: uv sync --locked --group dev
 
-      - name: Run format ruff
-        run: ruff format --check --diff
+      - name: Run ruff check
+        run: uv run --locked --group dev ruff check --diff
+
+      - name: Run ruff format
+        run: uv run --locked --group dev ruff format --check --diff

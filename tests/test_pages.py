@@ -16,7 +16,7 @@ from src.config import PROFILE_IMAGE
     ],
 )
 def test_pages_exist(app, page_path, expected_title):
-    navigation = app.session_state.filtered_state.get("navigation")
+    navigation = app.session_state.get("navigation")
     assert navigation is not None
 
     sidebar_text = " ".join(app.sidebar.text.values)
@@ -41,7 +41,7 @@ def test_about_page(
         assert mock_about_st.write.call_count == 2
         calls = [args[0] for args, _ in mock_about_st.write.call_args_list]
         assert "Python Backend Developer" in calls
-        assert "Full time work, 100% remotely" in calls
+        assert "Full time work, fully remote" in calls
 
     mock_get_hard_skills.assert_called_once()
     mock_display_ed.assert_called_once()

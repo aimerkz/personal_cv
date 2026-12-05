@@ -1,13 +1,10 @@
 import sys
-from typing import TYPE_CHECKING
 
 import streamlit as st
 
 from src.config import CSS_DIR, init_locale, load_css, load_translations
+from src.i18n import _
 from src.navigation import Navigation, Page
-
-if TYPE_CHECKING:
-    from src.types import translate as _
 
 
 def main() -> None:

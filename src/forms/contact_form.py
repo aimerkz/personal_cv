@@ -1,14 +1,12 @@
 import re
-from typing import TYPE_CHECKING
 
 import streamlit as st
 
-if TYPE_CHECKING:
-    from src.types import translate as _
+from src.i18n import _
 
 
 def validate_phone(phone: str) -> None:
-    if not re.match(r"^\+?[0-9]+$", phone):
+    if not re.fullmatch(r"\+?[0-9]+", phone):
         st.error(_("Incorrect number format."), icon="💬")
         st.stop()
 

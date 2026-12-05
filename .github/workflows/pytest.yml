@@ -14,20 +14,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
       - name: Set up python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install -r requirements.txt && pip install -r requirements-dev.txt && pip install pytest-md pytest-emoji
+        run: uv sync --locked --group dev
 
       - name: Run tests
-        uses: pavelzw/pytest-action@v2
-        with:
-          report-title: 'Pytest Report'
-          click-to-expand: true
-          emoji: true
-          job-summary: true
-          verbose: true
-          custom-arguments: '-c pytest.ini'
+        run: uv run --locked --group dev pytest

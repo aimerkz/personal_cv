@@ -1,12 +1,8 @@
-from typing import TYPE_CHECKING
-
 import streamlit as st
 
 from src.config import PROFILE_IMAGE
+from src.i18n import _
 from src.utils import display_ed, get_hard_skills
-
-if TYPE_CHECKING:
-    from src.types import translate as _
 
 
 def about_page() -> None:
@@ -17,7 +13,7 @@ def about_page() -> None:
     with col2:
         st.title(_("Artem Merkulov"), anchor=False)
         st.write(_("Python Backend Developer"))
-        st.write(_("Full time work, 100% remotely"))
+        st.write(_("Full time work, fully remote"))
 
     get_hard_skills()
     display_ed()

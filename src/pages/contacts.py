@@ -1,13 +1,9 @@
-from typing import TYPE_CHECKING
-
 import streamlit as st
 
 from src.bot import tg_bot
 from src.forms.contact_form import contact_form
+from src.i18n import _
 from src.utils import get_contacts_info
-
-if TYPE_CHECKING:
-    from src.types import translate as _
 
 
 @st.dialog(_("Contact Me"))

@@ -20,3 +20,20 @@
 - Адаптивность под любые устройства
 - Простота обновления данных
 - Русский и английский языки
+
+## Локальный запуск
+
+Проект использует [uv](https://docs.astral.sh/uv/) для управления зависимостями.
+
+```bash
+uv sync
+uv run streamlit run app.py
+```
+
+Тесты и линтер:
+
+```bash
+uv sync --group dev
+uv run pytest
+uv run ruff check .
+```

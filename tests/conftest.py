@@ -1,4 +1,4 @@
-import gettext
+from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -6,20 +6,18 @@ import pytest
 import telebot
 from streamlit.testing.v1 import AppTest
 
+from src import i18n
 from src.bot import TelegramBot
 
 
 @pytest.fixture(scope="session", autouse=True)
 def mock_localizer():
-    translation = gettext.translation(
-        domain="messages", localedir="src/locale", languages=["en"], fallback=True
-    )
-    translation.install("gettext")
+    i18n.load("en")
 
 
 @pytest.fixture(scope="session")
 def app() -> AppTest:
-    app = AppTest.from_file("../app.py")
+    app = AppTest.from_file(Path(__file__).parent.parent / "app.py")
     app.run()
     return app
 
