@@ -1,8 +1,9 @@
-import gettext
 from pathlib import Path
 from typing import Final
 
 import streamlit as st
+
+from src import i18n
 
 # Dirs
 CURRENT_DIR = Path(__file__).parent
@@ -11,9 +12,6 @@ PROFILE_IMAGE = CURRENT_DIR / "static" / "profile.jpg"
 ED_DIR = CURRENT_DIR / "static" / "education.json"
 WORK_DIR = CURRENT_DIR / "static" / "work_history.json"
 PROJECTS_DIR = CURRENT_DIR / "static" / "projects.json"
-
-PAGE_ICON: str = ":coffee:"
-EMAIL: str = "artem-merk96@yandex.ru"
 
 SOCIAL_MEDIA: Final[dict[str, str]] = {
     "GitHub": "https://github.com/aimerkz",
@@ -51,23 +49,22 @@ def init_locale() -> None:
 
 
 def load_translations() -> None:
-    lang_code = st.session_state.get("lang_code", "en")
-
-    translation = gettext.translation(
-        domain="messages", localedir="src/locale", languages=[lang_code], fallback=True
-    )
-    translation.install("gettext")
+    i18n.load(st.session_state.get("lang_code", "en"))
 
 
-@st.cache_data(max_entries=1, show_spinner=False)
-def load_css(css_path) -> None:
+@st.cache_data(show_spinner=False)
+def _read_css(css_path: Path) -> str:
+    return css_path.read_text(encoding="utf-8")
+
+
+def load_css(css_path: Path) -> None:
     try:
-        with open(css_path, mode="r") as css_file:
-            css_text = css_file.read()
-        st.markdown(f"<style>{css_text}</style>", unsafe_allow_html=True)
+        css_text = _read_css(css_path)
     except FileNotFoundError:
         st.error("CSS file not found")
         raise
     except OSError as e:
         st.error(f"An error occurred while loading CSS: {e}")
         raise
+
+    st.markdown(f"<style>{css_text}</style>", unsafe_allow_html=True)

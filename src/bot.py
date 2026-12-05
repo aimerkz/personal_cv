@@ -1,13 +1,10 @@
-from typing import TYPE_CHECKING
-
 import streamlit as st
 import telebot
 
-if TYPE_CHECKING:
-    from src.types import _
+from src.i18n import _
 
 
-@st.cache_resource(ttl=None, show_spinner=False)
+@st.cache_resource(show_spinner=False)
 def get_tg_bot() -> telebot.TeleBot:
     tg_token = st.secrets["TELEGRAM_TOKEN"]
     return telebot.TeleBot(tg_token)

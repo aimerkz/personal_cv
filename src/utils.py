@@ -1,10 +1,9 @@
 import json
 from io import BytesIO
-from typing import TYPE_CHECKING, Any
+from pathlib import Path
 
 import qrcode
 import streamlit as st
-from PIL import Image
 
 from src.config import (
     ED_DIR,
@@ -14,19 +13,18 @@ from src.config import (
     TELEGRAM_LINK,
     WORK_DIR,
 )
-
-if TYPE_CHECKING:
-    from src.types import translate as _
+from src.i18n import _
 
 
 def get_hard_skills() -> None:
     st.subheader(_("Hard Skills"))
 
+    minimal_base = _("minimal base")
     skills_data = [
         {
             "icon": "👩‍💻",
             "category": _("Programming"),
-            "items": ["Python", "Go ({})".format(_("minimal base")), "SQL"],
+            "items": ["Python", f"Go ({minimal_base})", "SQL"],
         },
         {
             "icon": "💻",
@@ -95,8 +93,8 @@ def get_hard_skills() -> None:
 
 
 @st.cache_data(show_spinner=False)
-def load_data(file_dir: str) -> Any:
-    with open(file_dir, "r", encoding="utf-8") as file:
+def load_data(file_dir: Path) -> dict:
+    with open(file_dir, encoding="utf-8") as file:
         return json.load(file)
 
 
@@ -121,12 +119,13 @@ def display_ed() -> None:
 def display_work_history() -> None:
     data = load_data(WORK_DIR)
     current_lang = st.session_state.get("lang_code", "en")
+    role_label = _("**Role:**")
 
     for job in data["work_history"]:
         st.subheader(f":briefcase: [{job['company'][current_lang]}]({job['link']})")
         st.write(f"{job['period'][current_lang]}")
 
-        st.write("{} {}".format(_("**Role:**"), job["role"][current_lang]))
+        st.write(f"{role_label} {job['role'][current_lang]}")
 
         st.write(_("**Responsibilities:**"))
         for responsibility in job["responsibilities"][current_lang]:
@@ -145,7 +144,8 @@ def display_projects() -> None:
             st.write(f" - ► {technology}")
 
 
-def get_qr_code() -> None:
+@st.cache_data(show_spinner=False)
+def _build_qr_code(data: str) -> bytes:
     qr = qrcode.QRCode(
         version=1,
         error_correction=qrcode.constants.ERROR_CORRECT_L,
@@ -153,23 +153,22 @@ def get_qr_code() -> None:
         border=4,
     )
 
-    qr.add_data(TELEGRAM_LINK)
+    qr.add_data(data)
     qr.make(fit=True)
 
-    img = qr.make_image(fill_color="black", back_color="white")
-
     buf = BytesIO()
-    img.save(buf)
-    buf.seek(0)
-    img = Image.open(buf)
+    qr.make_image(fill_color="black", back_color="white").save(buf, format="PNG")
+    return buf.getvalue()
 
-    st.image(img, width=300, caption=_("Scan the code"))
+
+def get_qr_code() -> None:
+    st.image(_build_qr_code(TELEGRAM_LINK), width=300, caption=_("Scan the code"))
 
 
 def _get_social_media_links() -> None:
     cols = st.columns(len(SOCIAL_MEDIA))
 
-    for col, (platform, link) in zip(cols, SOCIAL_MEDIA.items(), strict=False):
+    for col, (platform, link) in zip(cols, SOCIAL_MEDIA.items(), strict=True):
         with col:
             st.link_button(
                 label=f"{SOCIAL_MEDIA_ICONS[platform]} {platform}",
